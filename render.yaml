@@ -1,0 +1,24 @@
+# One always-on server for every Flowra client.
+# Secrets are two Render "Secret Files": .env (keys) and tenants.json (clients). Nothing secret is in git.
+services:
+  - type: web
+    name: flowra-assistant
+    runtime: python
+    plan: starter            # always on (the free plan sleeps and loses data)
+    region: frankfurt        # closest Render region to the UAE and Egypt
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /info
+    disk:
+      name: data
+      mountPath: /var/data   # chats, bookings and what the AI learned survive restarts
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: DB_PATH
+        value: /var/data/receptionist.db
+      - key: DATA_DIR
+        value: /var/data
+      - key: TENANTS_FILE
+        value: /etc/secrets/tenants.json

@@ -1,0 +1,12 @@
+{
+  "name": "flowra-wa-bridge",
+  "private": true,
+  "version": "2.0.0",
+  "description": "Links WhatsApp by QR (Baileys) and forwards messages to the assistant",
+  "main": "bridge.mjs",
+  "dependencies": {
+    "baileys": "7.0.0-rc14",
+    "pino": "9.6.0",
+    "qrcode-terminal": "0.12.0"
+  }
+}

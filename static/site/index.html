@@ -1,0 +1,938 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flowra — AI receptionist for WhatsApp and Instagram</title>
+<meta name="description" content="Flowra puts an AI receptionist on your WhatsApp and Instagram. It replies in seconds in your customer's own dialect, books the appointment and sends you the lead.">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff; --surface:#f3f3f3; --surface-2:#e8e8e8; --ink:#232323; --muted:#646464;
+  --accent:#a1ffcb; --accent-ink:#232323; --dark:#232323; --dark-ink:#ffffff;
+  --wa-bg:#efeae2; --wa-out:#d9fdd3; --wa-head:#0b5c4f; --wa-ink:#111b21; --wa-meta:#56636c;
+  --font:"Switzer","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --step-small:clamp(0.8125rem,0.79rem + 0.1vw,0.875rem);
+  --step-body:clamp(1.0625rem,1rem + 0.25vw,1.1875rem);
+  --step-lead:clamp(1.25rem,1.1rem + 0.7vw,1.625rem);
+  --step-head:clamp(2rem,1.3rem + 3.2vw,4rem);
+  --step-display:clamp(2.75rem,1.2rem + 5.2vw,5rem);
+  --m:clamp(16px,2.8vw,40px); --gap:clamp(16px,2vw,24px); --r:4px;
+  --section:clamp(96px,12vw,200px);
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+html[lang="ar"]{--font:"IBM Plex Sans Arabic","Switzer",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:var(--step-body);line-height:1.5;letter-spacing:-.005em;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img,video{display:block;max-width:100%}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+::selection{background:var(--accent);color:var(--accent-ink)}
+h1,h2,h3{font-weight:600;letter-spacing:-.04em;line-height:.98}
+html[lang="ar"] h1,html[lang="ar"] h2,html[lang="ar"] h3{letter-spacing:0;line-height:1.15}
+.wrap{padding-inline:var(--m)}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap)}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:var(--r);background:var(--dark);color:var(--dark-ink);font-weight:500;text-decoration:none;transition:transform .2s var(--ease),background-color .2s ease}
+.btn:hover{background:#000}
+.btn:active{transform:scale(.97)}
+.btn.mint{background:var(--accent);color:var(--accent-ink)}
+.btn.mint:hover{background:#86f5b8}
+.link{font-weight:500;text-decoration:none;display:inline-flex;gap:8px;align-items:center}
+.link span{transition:transform .25s var(--ease)}
+.link:hover span{transform:translateX(4px)}
+html[dir="rtl"] .link span{transform:scaleX(-1)}
+html[dir="rtl"] .link:hover span{transform:scaleX(-1) translateX(4px)}
+
+/* nav */
+.nav{display:flex;align-items:center;justify-content:space-between;gap:24px;height:84px;padding-inline:var(--m)}
+.word{font-weight:600;font-size:24px;letter-spacing:-.04em;text-decoration:none}
+.nav ul{display:flex;gap:28px;list-style:none;align-items:center;font-size:15px}
+.nav ul a{text-decoration:none;transition:color .2s ease}
+.nav ul a:hover{color:var(--muted)}
+.lang{font-size:15px;font-weight:500;padding:8px 12px;border-radius:var(--r);background:var(--surface);transition:background-color .2s ease}
+.lang:hover{background:var(--surface-2)}
+.nav .btn{min-height:42px;padding:0 16px;font-size:15px}
+
+/* hero */
+.hero{position:relative;padding-top:clamp(40px,7vh,96px);min-height:calc(100svh - 84px);overflow:hidden}
+.hero h1{font-size:var(--step-display);grid-column:1/8;max-width:11ch}
+.hero .lede{grid-column:1/5;margin-top:36px;font-size:var(--step-body);max-width:38ch}
+.hero .acts{grid-column:1/5;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-top:28px}
+.stage{background:var(--accent);position:relative}
+.hero-stage{position:absolute;inset-inline-start:calc(var(--m) + (100% - 2*var(--m) + var(--gap))/12*4);inset-inline-end:0;top:clamp(300px,40vh,420px);bottom:0;
+  clip-path:polygon(0 0,100% 0,100% 100%,44px 100%,44px 52px)}
+html[dir="rtl"] .hero-stage{clip-path:polygon(0 0,100% 0,calc(100% - 44px) 52px,calc(100% - 44px) 100%,0 100%)}
+.hero-stage .chat{position:absolute;top:56px;inset-inline-start:100px;width:min(620px,calc(100% - 124px))}
+.h1-line{display:block;overflow:hidden;padding-bottom:.08em}
+.h1-line>span{display:block}
+.js .h1-line>span{transform:translateY(105%);animation:rise 1s var(--ease) forwards}
+.js .h1-line:nth-child(2)>span{animation-delay:.09s}
+@keyframes rise{to{transform:none}}
+
+/* chat fragment (product UI) */
+.chat{background:var(--wa-bg);color:var(--wa-ink);border-radius:10px 10px 0 0;overflow:hidden;font-family:"IBM Plex Sans Arabic","Switzer",system-ui,sans-serif;font-size:15px;letter-spacing:0}
+.chat .bar{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fff;border-bottom:1px solid #e3e3e3;flex-wrap:wrap} /* taste-skill-ignore: product UI */
+.chat .bar button{font-size:14px;padding:6px 12px;border-radius:999px;background:#f0f2f5;color:#3b4a54;transition:background-color .2s ease,transform .15s var(--ease)}
+.chat .bar button:hover{background:#e3e6ea}
+.chat .bar button:active{transform:scale(.95)}
+.chat .bar button[aria-pressed="true"]{background:var(--wa-ink);color:#fff}
+.chat .bar .sep{flex:1}
+.chat .head{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--wa-head);color:#fff;transition:background-color .3s ease,color .3s ease}
+.chat .av{width:38px;height:38px;border-radius:50%;background:#dfe5e7;color:var(--wa-head);display:grid;place-items:center;font-weight:600;font-size:16px;flex:none}
+.chat .who{line-height:1.25}
+.chat .who b{display:block;font-weight:600;font-size:15px}
+.chat .who small{font-size:13px;opacity:.85}
+.chat .ch{margin-inline-start:auto;font-size:13px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.18)}
+.chat.ig .head{background:#fff;color:#000;border-bottom:1px solid #efefef} /* taste-skill-ignore: product UI */
+.chat.ig .ch{background:#efefef}
+.chat.ig{background:#fff}
+.chat .log{display:flex;flex-direction:column;gap:6px;padding:16px 16px 24px;height:var(--log-h,430px);overflow:hidden;justify-content:flex-end}
+.msg{max-width:78%;padding:7px 10px 5px;border-radius:8px;background:#fff;box-shadow:0 1px .5px rgba(11,20,26,.13);line-height:1.45;animation:pop .35s var(--ease) both;white-space:pre-line} /* taste-skill-ignore: product UI */
+.msg time{display:block;text-align:end;font-size:11px;color:var(--wa-meta);margin-top:2px}
+.msg.c{align-self:flex-end;background:var(--wa-out)}
+.msg.a{align-self:flex-start}
+.chat.ig .msg{box-shadow:none;border-radius:18px;padding:8px 14px}
+.chat.ig .msg.c{background:#3797f0;color:#fff}
+.chat.ig .msg.a{background:#efefef}
+.chat.ig .msg time{display:none}
+.msg[dir="auto"]{unicode-bidi:plaintext}
+.typing{align-self:flex-start;background:#fff;border-radius:8px;padding:10px 12px;display:flex;gap:4px}
+.chat.ig .typing{background:#efefef;border-radius:18px}
+.typing i{width:7px;height:7px;border-radius:50%;background:#9aa3a8;animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+.toast{align-self:center;font-size:13px;background:#fff7d6;color:#54480e;padding:6px 10px;border-radius:7px;animation:pop .4s var(--ease) both;text-align:center;max-width:90%}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes blink{0%,100%{opacity:.3}50%{opacity:1}}
+
+/* showcase */
+.show{margin-top:var(--section);min-height:88svh}
+.show .names{grid-column:1/6;display:flex;flex-direction:column;align-items:flex-start;padding-top:72px}
+.show h2{font-size:var(--step-lead);font-weight:500;letter-spacing:-.01em;line-height:1.3;margin-bottom:28px;max-width:22ch}
+.show .names button{font-size:var(--step-head);font-weight:600;letter-spacing:-.04em;line-height:1.1;color:var(--muted);text-align:start;transition:color .2s ease,transform .3s var(--ease)}
+html[lang="ar"] .show .names button{letter-spacing:0;line-height:1.35}
+.show .names button:hover{color:var(--ink);transform:translateX(6px)}
+html[dir="rtl"] .show .names button:hover{transform:translateX(-6px)}
+.show .names button[aria-pressed="true"]{color:var(--ink)}
+.show .note{margin-top:32px;max-width:36ch;color:var(--muted)}
+.show .stage{grid-column:7/13;background:var(--surface);height:88svh;min-height:560px;overflow:hidden;position:relative}
+.alert{position:absolute;top:72px;bottom:-24px;inset-inline-start:64px;width:440px;max-width:calc(100% - 80px);background:var(--wa-bg);border-radius:10px;overflow:hidden;font-family:"IBM Plex Sans Arabic","Switzer",system-ui,sans-serif;letter-spacing:0;transition:opacity .2s ease}
+.alert.fade{opacity:0}
+.alert .head{display:flex;gap:12px;align-items:center;padding:12px 14px;background:var(--wa-head);color:#fff}
+.alert .head small{display:block;font-size:13px;opacity:.85}
+.alert .body{padding:18px 16px;display:flex;flex-direction:column;gap:8px}
+.alert .msg{max-width:92%;font-size:15px}
+.alert .msg b{font-weight:600}
+
+/* how */
+.how{margin-top:var(--section)}
+.how .col{grid-column:4/9}
+.how h2{font-size:var(--step-head);margin-bottom:56px}
+.ex{margin-bottom:88px}
+.ex:last-child{margin-bottom:0}
+.ex>p{font-size:var(--step-lead);font-weight:500;letter-spacing:-.01em;line-height:1.3;max-width:28ch}
+.call{margin-top:16px;background:var(--surface);border-radius:var(--r);padding:20px;max-width:560px}
+.call .lbl,.resp .lbl{font-size:var(--step-small);color:var(--muted);display:block;margin-bottom:8px}
+.resp{margin-top:20px;margin-inline-start:56px;max-width:504px}
+.card{background:#fff;border:1px solid #dcdcdc; /* taste-skill-ignore: product UI */border-radius:8px;padding:16px;font-size:15px;line-height:1.5;letter-spacing:0}
+.card dl{display:grid;grid-template-columns:110px 1fr;gap:6px 12px}
+.card dt{color:#6b6b6b}
+.ex.final .resp{max-width:none;width:min(760px,calc(100vw - 2*var(--m)));margin-inline-start:56px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.duo .chat .log{--log-h:auto;height:auto;justify-content:flex-start}
+
+/* features */
+.feat{margin-top:var(--section);position:relative}
+.feat h2{grid-column:1/5;text-align:end;font-size:var(--step-head);align-self:start;justify-self:end;max-width:10ch}
+.feat .plate{grid-column:5/9;justify-self:center;width:380px;position:relative}
+.feat .plate .chat{border-radius:12px}
+.feat .plate .chat .log{--log-h:560px;justify-content:flex-start}
+.feat .notes{display:contents}
+.fnote{position:absolute;width:24ch;font-size:15px;color:var(--muted);line-height:1.45;transition:color .2s ease}
+.fnote b{display:block;font-size:18px;font-weight:500;color:var(--ink);margin-bottom:4px;letter-spacing:-.01em}
+.fnote.l{inset-inline-end:calc(50% + 230px);text-align:end}
+.fnote.r{inset-inline-start:calc(50% + 230px)}
+.fnote:hover,.fnote:focus-within{color:var(--ink)}
+.feat .plate [data-part]{transition:opacity .25s ease}
+.feat.focus .plate [data-part]{opacity:.3}
+.feat.focus .plate [data-part].hot{opacity:1}
+.feat .stack{position:relative;grid-column:1/13;min-height:720px}
+.feat .stack .plate{position:absolute;left:50%;transform:translateX(-50%);top:0}
+html[dir="rtl"] .feat .stack .plate{left:auto;right:50%;transform:translateX(50%)}
+
+/* agenda */
+.agenda{margin-top:var(--section)}
+.agenda .top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.agenda h2{font-size:var(--step-head)}
+.agenda h2 .muted{display:block}
+.agenda .body{display:grid;grid-template-columns:150px 1fr;gap:40px;margin-top:56px}
+.days{display:flex;flex-direction:column;gap:6px}
+.days button{height:64px;width:150px;border-radius:var(--r);background:var(--surface);text-align:start;padding:0 16px;line-height:1.25;transition:background-color .2s ease}
+.days button:hover{background:var(--surface-2)}
+.days button b{display:block;font-weight:500;font-size:16px}
+.days button small{font-size:13px;color:var(--muted)}
+.days button[aria-selected="true"]{background:var(--dark);color:#fff}
+.days button[aria-selected="true"] small{color:#d5d5d5}
+.bands{display:flex;flex-direction:column;gap:4px}
+.band{display:grid;grid-template-columns:100px 1fr auto;align-items:center;gap:20px;min-height:76px;padding:12px 20px;border-radius:var(--r);background:var(--surface)}
+.band:nth-child(even){background:var(--surface-2)}
+.band time{font-size:20px;font-variant-numeric:tabular-nums;font-weight:500}
+.band b{display:block;font-weight:500;font-size:18px;letter-spacing:-.01em}
+.band small{font-size:14px;color:var(--muted)}
+.band .tag{font-size:14px;text-align:end}
+.agenda .fine{margin-top:16px;font-size:var(--step-small);color:var(--muted)}
+.js .band{opacity:0;transform:translateY(16px)}
+.band.in{opacity:1;transform:none;transition:opacity .6s var(--ease),transform .6s var(--ease)}
+
+/* who */
+.forwho{margin-top:var(--section);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tile{aspect-ratio:3/2;background:var(--surface);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;justify-content:space-between;transition:background-color .2s ease}
+.tile:hover{background:var(--surface-2)}
+.tile h3{font-size:clamp(22px,1.2rem + .9vw,32px);letter-spacing:-.03em;line-height:1.05}
+.tile p{font-size:15px;color:var(--muted)}
+.tile blockquote{font-family:"IBM Plex Sans Arabic",sans-serif;font-size:var(--step-lead);line-height:1.35}
+.tile.lead{grid-column:span 2;aspect-ratio:auto;background:var(--accent)}
+.tile.lead h2{font-size:clamp(28px,1rem + 2.4vw,56px)}
+.tile.lead p{color:var(--ink);max-width:40ch}
+
+/* pricing */
+.price{margin-top:var(--section)}
+.ptable{width:100%;border-collapse:collapse;font-size:22px;letter-spacing:-.01em}
+.ptable th,.ptable td{padding:20px;text-align:start;vertical-align:top}
+.ptable th{font-weight:400}
+.ptable thead th h2{font-size:var(--step-head)}
+.ptable thead th:not(:first-child){width:33%}
+.pname{font-size:clamp(28px,1rem + 2vw,44px);font-weight:600;letter-spacing:-.04em;line-height:1}
+.pval{font-size:clamp(20px,1rem + .8vw,26px);margin-top:10px;display:block}
+.pval small{font-size:16px;color:var(--muted)}
+.ptable tbody tr:nth-child(odd){background:var(--surface)}
+.ptable .rec{background:var(--accent)!important}
+.ptable tbody th{color:var(--ink)}
+.ptable td{font-size:20px}
+.pfoot{margin-top:24px;max-width:60ch;color:var(--muted)}
+
+/* faq */
+.faq{margin-top:var(--section)}
+.faq h2{grid-column:1/5;font-size:var(--step-head);position:sticky;top:96px;align-self:start;max-width:6ch}
+.faq .list{grid-column:5/13;display:flex;flex-direction:column;gap:8px}
+details{background:var(--surface);border-radius:var(--r);transition:background-color .25s ease}
+details[open]{background:var(--accent)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:24px;min-height:72px;padding:20px 24px;font-size:20px;font-weight:500;letter-spacing:-.01em}
+summary::-webkit-details-marker{display:none}
+summary:hover{background:var(--surface-2);border-radius:var(--r)}
+details[open] summary:hover{background:transparent}
+.pm{position:relative;width:16px;height:16px;flex:none}
+.pm::before,.pm::after{content:"";position:absolute;left:0;top:6.5px;width:16px;height:3px;background:currentColor;transition:transform .3s var(--ease)}
+.pm::after{transform:rotate(90deg)}
+details[open] .pm::after{transform:rotate(0)}
+details p{padding:0 24px 24px;max-width:52ch;font-size:17px}
+
+/* cta */
+.cta{margin-top:var(--section)}
+.cta form{font-size:clamp(40px,1rem + 4.6vw,84px);font-weight:600;letter-spacing:-.04em;line-height:1.15;max-width:14em}
+html[lang="ar"] .cta form{letter-spacing:0;line-height:1.4}
+.cta h2{font:inherit;display:inline}
+.cta input{font:inherit;letter-spacing:inherit;width:6.5em;height:1.15em;border:0;border-radius:var(--r);background:var(--surface);padding:0 .2em;color:var(--ink);vertical-align:baseline}
+.cta input::placeholder{color:var(--muted)}
+.cta input:focus{outline:3px solid var(--ink);background:var(--surface-2)}
+.cta button{font:inherit;letter-spacing:inherit;background:var(--accent);border-radius:var(--r);padding:0 .25em;height:1.15em;line-height:1.15;transition:transform .2s var(--ease),background-color .2s ease}
+.cta button:hover{background:#86f5b8}
+.cta button:active{transform:scale(.96)}
+.cta .after{margin-top:24px;font-size:16px;color:var(--muted)}
+
+/* footer */
+footer{margin-top:clamp(48px,6vw,96px);padding:0 var(--m) 30px;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:24px;font-size:15px}
+footer nav{display:flex;gap:24px}
+footer nav a{text-decoration:none}
+footer nav a:hover{text-decoration:underline}
+footer .end{text-align:end;color:var(--muted)}
+footer .what{color:var(--muted)}
+.credits{grid-column:1/-1;font-size:13px;color:var(--muted)}
+.credits a{color:var(--muted)}
+
+
+/* ===== richer layer ===== */
+.dark{--bg:#0e1412;--ink:#f1f5f2;--muted:#a3b0aa;--surface:#18211e;--surface-2:#22302b;background:var(--bg);color:var(--ink)}
+.dark .btn{background:var(--accent);color:var(--accent-ink)}
+.dark .btn:hover{background:#c4ffde}
+.dark .lang{background:var(--surface)}
+.dark .lang:hover{background:var(--surface-2)}
+.dark .nav ul a:hover,.nav.dark ul a:hover{color:var(--accent)}
+.mintfield{--muted:#2f5a46;--surface:#8ff0bb;--surface-2:#7fe6ad;background:var(--accent);color:var(--accent-ink)}
+.field{margin-top:0;padding-block:clamp(72px,8vw,136px)}
+.field+section:not(.field){margin-top:clamp(72px,8vw,136px)}
+section:not(.field)+.field{margin-top:clamp(72px,8vw,136px)}
+.hero.dark{min-height:calc(100svh - 84px)}
+.floaters{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.floaters span{position:absolute;font-family:"IBM Plex Sans Arabic","Switzer",sans-serif;font-size:clamp(14px,1.2vw,18px);padding:8px 14px;border-radius:14px 14px 14px 4px;background:#1b2723;color:#cfe9dc;white-space:nowrap;animation:floatup 18s linear infinite;opacity:0}
+.floaters span:nth-child(1){left:52%;animation-delay:0s}.floaters span:nth-child(2){left:66%;animation-delay:-3s}
+.floaters span:nth-child(3){left:80%;animation-delay:-6s}.floaters span:nth-child(4){left:58%;animation-delay:-9s}
+.floaters span:nth-child(5){left:74%;animation-delay:-12s}.floaters span:nth-child(6){left:88%;animation-delay:-15s}
+.floaters span:nth-child(7){left:45%;animation-delay:-4.5s}.floaters span:nth-child(8){left:62%;animation-delay:-10.5s}
+.floaters span:nth-child(9){left:84%;animation-delay:-7.5s}.floaters span:nth-child(10){left:70%;animation-delay:-13.5s}
+@keyframes floatup{0%{transform:translateY(80vh) scale(.9);opacity:0}15%{opacity:.9}70%{opacity:.9}100%{transform:translateY(-10vh) scale(1);opacity:0}}
+.hero .grid{position:relative;z-index:1}.hero-stage{z-index:1}
+.hero-stage{transform:translate3d(var(--px,0),var(--py,0),0);transition:transform .6s var(--ease)}
+.hero h1 .h1-line:nth-child(2) span{color:var(--accent)}
+
+.marquee{overflow:hidden;padding-block:clamp(24px,4vw,56px);white-space:nowrap;font-weight:600;letter-spacing:-.04em;line-height:1.05}
+.mq{display:flex;width:max-content;font-size:clamp(48px,9vw,150px);transform:translate3d(var(--mx,0),0,0);will-change:transform}
+.mq span{padding-inline-end:.3em;font-family:"IBM Plex Sans Arabic","Switzer",sans-serif;letter-spacing:0}
+.mq.alt{font-size:clamp(32px,5vw,84px);color:var(--accent)}
+
+.night{height:340vh;position:relative}
+.night-stage{position:sticky;top:0;height:100svh;overflow:hidden}
+.night-copy{position:absolute;top:clamp(80px,14vh,140px);inset-inline-start:0;width:min(560px,90vw);opacity:calc(1 - var(--g,0)*2.6);transform:translateY(calc(var(--g,0)*-120px))}
+.night-copy h2{font-size:var(--step-head)}
+.night.covered .night-copy{visibility:hidden}
+.night-copy p{margin-top:28px;max-width:40ch}
+.cities{position:absolute;inset:0;margin:0;clip-path:inset(calc((1 - var(--g,0))*22%) calc((1 - var(--g,0))*4%) calc((1 - var(--g,0))*12%) calc((1 - var(--g,0))*52%) round calc((1 - var(--g,0))*16px));background:#000}
+html[dir="rtl"] .cities{clip-path:inset(calc((1 - var(--g,0))*22%) calc((1 - var(--g,0))*52%) calc((1 - var(--g,0))*12%) calc((1 - var(--g,0))*4%) round calc((1 - var(--g,0))*16px))}
+.cities img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s ease;transform:scale(calc(1.15 - var(--g,0)*.15))}
+.cities img.on{opacity:1}
+.cities::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.35);pointer-events:none}
+.cities figcaption{position:absolute;z-index:2;inset-inline-start:var(--m);bottom:clamp(24px,6vh,64px);color:#fff;display:flex;flex-direction:column;opacity:var(--g,0)}
+.cities figcaption b{font-size:clamp(64px,12vw,200px);font-weight:600;letter-spacing:-.05em;line-height:.9;font-variant-numeric:tabular-nums}
+.cities figcaption span{font-size:var(--step-lead);margin-top:8px}
+.city-chat{position:absolute;z-index:2;inset-inline-end:var(--m);top:50%;transform:translateY(-50%);width:min(380px,80vw);display:flex;flex-direction:column;gap:8px;opacity:var(--g,0);font-family:"IBM Plex Sans Arabic","Switzer",sans-serif;letter-spacing:0;color:#111b21}
+.city-chat .msg{max-width:100%;font-size:16px;animation:none}
+.city-chat .msg.c{background:var(--wa-out)}
+.city-chat .msg.swap{animation:pop .45s var(--ease) both}
+.replied{align-self:flex-start;font-size:14px;background:var(--accent);color:var(--accent-ink);padding:4px 10px;border-radius:999px}
+
+.feat.mintfield .fnote{color:#24473a}
+.feat .fnote{transition:color .25s ease,transform .4s var(--ease)}
+.feat .fnote.hot-note{color:var(--ink);transform:translateX(8px)}
+html[dir="rtl"] .feat .fnote.hot-note{transform:translateX(-8px)}
+.feat .fnote.hot-note b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.feat .plate{transition:transform .6s var(--ease)}
+
+.reveal-h{clip-path:inset(0 0 100% 0);transform:translateY(40px)}
+.reveal-h.in{clip-path:inset(0 0 -10% 0);transform:none;transition:clip-path 1s var(--ease),transform 1s var(--ease)}
+
+.tile{transition:background-color .25s ease,transform .4s var(--ease)}
+.tile:not(.lead):hover{background:var(--accent);transform:translateY(-6px)}
+.tile blockquote{transition:transform .4s var(--ease)}
+.tile:hover blockquote{transform:translateX(4px)}
+.btn{will-change:transform}
+
+.cta.mintfield{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:clamp(24px,5vw,80px);align-items:start}
+.cta.mintfield form,.cta.mintfield .after,.cta .direct{grid-column:1}
+.cta .direct{margin-top:clamp(48px,6vw,96px);display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.cta .num{font-size:var(--step-head);font-weight:600;letter-spacing:-.04em;line-height:1;text-decoration:none;font-variant-numeric:tabular-nums;transition:transform .3s var(--ease)}
+.cta .num:hover{transform:translateX(6px)}
+.cta .direct p{max-width:44ch}
+.cta .reel{grid-column:2;grid-row:1/4;width:clamp(200px,20vw,300px);aspect-ratio:9/16;overflow:hidden;border-radius:18px;background:var(--dark);transform:rotate(3deg);transition:transform .6s var(--ease)}
+.cta .reel:hover{transform:rotate(0) scale(1.02)}
+.cta .reel video{width:100%;height:100%;object-fit:cover}
+.cta.mintfield input{background:#fff}
+.cta.mintfield button{background:var(--dark);color:#fff}
+.cta.mintfield button:hover{background:#000}
+.cta.mintfield .after{color:#24473a}
+
+@media (max-width:900px){
+  .night{height:300vh}
+  .cities{clip-path:inset(calc((1 - var(--g,0))*55%) calc((1 - var(--g,0))*6%) calc((1 - var(--g,0))*6%) calc((1 - var(--g,0))*6%) round calc((1 - var(--g,0))*16px))}
+  html[dir="rtl"] .cities{clip-path:inset(calc((1 - var(--g,0))*55%) calc((1 - var(--g,0))*6%) calc((1 - var(--g,0))*6%) calc((1 - var(--g,0))*6%) round calc((1 - var(--g,0))*16px))}
+  .city-chat{top:auto;bottom:calc(clamp(24px,6vh,64px) + 150px);transform:none;inset-inline:var(--m)}
+  .cities figcaption b{font-size:clamp(56px,18vw,96px)}
+  .cta.mintfield{grid-template-columns:1fr}
+  .cta .reel{grid-column:1;grid-row:auto;margin-top:40px;width:min(260px,70vw)}
+  .floaters{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .floaters{display:none}
+  .night{height:auto}.night-stage{position:relative;height:auto;min-height:100svh}
+  .night-copy{position:relative;opacity:1;transform:none;padding-top:80px}
+  .cities{position:relative;height:70svh;clip-path:none;margin-top:40px}
+  .cities figcaption,.city-chat{opacity:1}
+  .reveal-h{clip-path:none;transform:none}
+}
+
+/* entrances */
+.js [data-r]{opacity:0;transform:translateY(24px)}
+[data-r].in{opacity:1;transform:none;transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:calc(var(--i,0)*80ms)}
+
+@media (max-width:1100px){
+  .feat .stack{min-height:auto;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .feat .stack .plate{position:static;transform:none;grid-column:1/-1;justify-self:center}
+  html[dir="rtl"] .feat .stack .plate{transform:none}
+  .fnote{position:static;width:auto;text-align:start!important}
+  .feat h2{grid-column:1/13;text-align:start;justify-self:start;max-width:none;margin-bottom:40px}
+}
+@media (max-width:900px){
+  .nav ul li:not(.keep){display:none}
+  .hero{min-height:auto;padding-bottom:0}
+  .hero h1,.hero .lede,.hero .acts{grid-column:1/13}
+  .hero-stage{position:relative;inset:auto;margin-top:40px;margin-inline:calc(-1*var(--m));height:520px;clip-path:polygon(0 0,100% 0,100% 100%,24px 100%,24px 40px)}
+  html[dir="rtl"] .hero-stage{clip-path:polygon(0 0,100% 0,calc(100% - 24px) 40px,calc(100% - 24px) 100%,0 100%)}
+  .hero-stage .chat{inset-inline-start:40px;top:28px;width:calc(100% - 56px)}
+  .show .names{grid-column:1/13;flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;gap:20px;padding:0 0 16px;flex-wrap:nowrap}
+  .show h2{flex:none;width:100%;margin-bottom:0;font-size:var(--step-lead)}
+  .show .names{flex-wrap:wrap}
+  .show .names button{font-size:22px;white-space:nowrap;scroll-snap-align:start}
+  .show .note{display:none}
+  .show .stage{grid-column:1/13;height:min(70svh,560px);min-height:420px;margin-top:24px}
+  .alert{top:16px;inset-inline-start:16px;max-width:calc(100% - 32px)}
+  .how .col{grid-column:1/13}
+  .resp,.ex.final .resp{margin-inline-start:0;width:auto}
+  .ptable{display:none}
+  .mplans{display:flex!important;flex-direction:column;gap:40px}
+  .mplan h3{font-size:clamp(28px,6vw,44px)}
+  .agenda .top{flex-direction:column;align-items:stretch}
+  .agenda .body{grid-template-columns:1fr;gap:16px}
+  .days{flex-direction:row;position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0}
+  .days button{flex:1;width:auto}
+  .band{grid-template-columns:1fr;gap:4px;padding:16px}
+  .band .tag{text-align:start}
+  .forwho{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .tile.lead{grid-column:1/-1}
+  .faq h2{grid-column:1/13;position:static;margin-bottom:24px;max-width:none}
+  .faq .list{grid-column:1/13}
+}
+@media (max-width:640px){
+  .hero h1{font-size:clamp(2.6rem,10vw,3.4rem)}
+  .how h2,.agenda h2,.faq h2{font-size:clamp(1.9rem,8vw,2.4rem)}
+  .resp,.ex.final .resp{margin-inline-start:0}
+  .duo{grid-template-columns:1fr}
+  .ex.final .resp{width:auto}
+  .tile{aspect-ratio:auto;min-height:150px;padding:18px}
+  .tile h3{font-size:20px}
+  .cta form{font-size:clamp(34px,10vw,44px)}
+  .cta input{display:block;width:100%;margin:.15em 0}
+  footer{grid-template-columns:1fr;gap:8px;font-size:14px}
+  footer .end{text-align:start}
+  footer nav{flex-wrap:wrap;gap:8px 20px}
+  .feat .stack{grid-template-columns:1fr}
+  .feat .plate{width:100%;max-width:380px}
+  .feat .stack .plate{width:min(380px,100%)}
+}
+.mplans{display:none}
+.mplan{background:var(--surface);border-radius:var(--r);padding:20px}
+.mplan.rec{background:var(--accent)}
+.mplan h3{font-size:clamp(28px,9vw,44px);letter-spacing:-.04em;line-height:1}
+.mplan .pval{font-size:22px}
+.mplan dl{margin:16px 0 20px;display:grid;gap:12px;font-size:17px}
+.mplan dt{color:var(--muted)}
+.mplan.rec dt{color:var(--ink)}
+.mplan .btn{width:100%;justify-content:center}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .js [data-r],.js .band{opacity:1;transform:none}
+  .js .h1-line>span{transform:none}
+}
+</style>
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+
+<header class="nav dark">
+  <a class="word" href="#top" aria-label="Flowra, home">Flowra</a>
+  <ul>
+    <li><a href="#how" data-ar="طريقة العمل">How it works</a></li>
+    <li><a href="#what" data-ar="المزايا">What it does</a></li>
+    <li><a href="#plans" data-ar="الباقات">Plans</a></li>
+    <li><a href="#faq" data-ar="أسئلة">FAQ</a></li>
+    <li class="keep"><button class="lang" id="lang" type="button" lang="ar">عربي</button></li>
+    <li class="keep"><a class="btn" href="https://wa.me/201000000000?text=Hi%20Flowra" data-wa data-ar="كلّمنا">Message us</a></li>
+  </ul>
+</header>
+
+<main id="top">
+<section class="hero wrap dark" aria-labelledby="h1">
+  <div class="floaters" aria-hidden="true"><span>هلا والله</span><span>ازيك يا باشا</span><span>مرحبا كيفك</span><span>Hi there!</span><span>حياك الله</span><span>أهلين</span><span>عايز احجز</span><span>ابي موعد باكر</span><span>بدي احجز</span><span>Are you open?</span></div>
+  <div class="grid">
+    <h1 id="h1"><span class="h1-line"><span data-ar="كل رسالة،">Every DM,</span></span><span class="h1-line"><span data-ar="لها رد.">answered.</span></span></h1>
+    <p class="lede" data-ar="فلورا تركّب لشركتك موظف استقبال ذكي على الواتساب والإنستغرام. يرد بثواني بلهجة زبونك، يحجز الموعد ويرسلك الطلب جاهز.">Flowra puts an AI receptionist on your WhatsApp and Instagram. It replies in seconds in your customer's own dialect, books the appointment and sends you the lead.</p>
+    <div class="acts">
+      <a class="btn" href="https://wa.me/201000000000?text=Hi%20Flowra%2C%20I%27d%20like%20to%20try%20it" data-wa data-ar="جرّبه على الواتساب">Try it on WhatsApp</a>
+      <a class="link" href="/chat" data-ar-html="أو جرّبه في المتصفح <span>→</span>">Or chat in the browser <span>→</span></a>
+    </div>
+  </div>
+  <div class="hero-stage stage">
+    <div class="chat" data-ui id="demo" aria-label="Example conversation">
+      <div class="bar" role="group" aria-label="Customer's dialect">
+        <button type="button" data-d="gulf" aria-pressed="true">خليجي</button>
+        <button type="button" data-d="egy" aria-pressed="false">مصري</button>
+        <button type="button" data-d="lev" aria-pressed="false">شامي</button>
+        <button type="button" data-d="en" aria-pressed="false">English</button>
+        <span class="sep"></span>
+        <button type="button" data-c="wa" aria-pressed="true">WhatsApp</button>
+        <button type="button" data-c="ig" aria-pressed="false">Instagram</button>
+      </div>
+      <div class="head"><span class="av" id="av">ل</span><span class="who"><b id="bizname">Lulu Beauty Lounge</b><small id="status">online</small></span><span class="ch" id="chname">WhatsApp</span></div>
+      <div class="log" id="log" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section class="marquee dark" aria-label="Greetings in every dialect">
+  <div class="mq" data-dir="-1"><span>هلا والله · ازيك يا باشا · مرحبا كيفك · Hi there · حياك الله · أهلين وسهلين · Hello · </span><span aria-hidden="true">هلا والله · ازيك يا باشا · مرحبا كيفك · Hi there · حياك الله · أهلين وسهلين · Hello · </span></div>
+  <div class="mq alt" data-dir="1"><span>Gulf · Egyptian · Levantine · English · خليجي · مصري · شامي · </span><span aria-hidden="true">Gulf · Egyptian · Levantine · English · خليجي · مصري · شامي · </span></div>
+</section>
+
+<section class="night dark" id="night" aria-labelledby="night-h">
+  <div class="night-stage">
+    <div class="night-copy wrap">
+      <h2 id="night-h" data-ar="الساعة ١١ بالليل. وفي زبون يحجز.">It's 11pm. They book.</h2>
+      <p data-ar="الزباين يرسلون وقت فراغهم، وهو غالبًا وقت انشغالك أو نومك. اللي يرد أول ياخذ الشغل، والمساعد يرد بثواني في أبوظبي ودبي والقاهرة، بلهجة كل واحد.">Customers message when they're free, which is usually when you're busy or asleep. Whoever replies first gets the job. The assistant answers in seconds, in Abu Dhabi, Dubai or Cairo, in each customer's own dialect.</p>
+    </div>
+    <figure class="cities">
+      <img src="night-abudhabi.jpg" alt="Abu Dhabi skyline at night from the Corniche" width="1920" height="715" class="on">
+      <img src="night-dubai.jpg" alt="Towers along Dubai Creek at night" width="1920" height="1280">
+      <img src="night-cairo.jpg" alt="Talaat Harb Street in Cairo late at night" width="1920" height="1280">
+      <figcaption><b id="citytime">23:04</b><span id="cityname">Abu Dhabi</span></figcaption>
+      <div class="city-chat" data-ui aria-live="polite">
+        <div class="msg c" dir="auto" id="citymsg">ابي احجز موعد باكر الصبح، فيه مكان؟</div>
+        <div class="msg a" dir="auto" id="cityreply">هلا والله، فيه ١٠ الصبح أو ١٢ الظهر. أي وقت يناسبك؟</div>
+        <div class="replied" id="cityfast">Replied in 3 seconds</div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="show wrap grid" aria-labelledby="show-h">
+  <div class="names" role="group" aria-labelledby="show-h">
+    <h2 id="show-h" data-ar="اللي يوصلك على جوالك">What lands on your phone</h2>
+    <button type="button" data-o="0" aria-pressed="true" data-ar="حجز جديد">New booking</button>
+    <button type="button" data-o="1" aria-pressed="false" data-ar="طلب عرض سعر">Quote request</button>
+    <button type="button" data-o="2" aria-pressed="false" data-ar="يحتاج موظف">Needs a human</button>
+    <button type="button" data-o="3" aria-pressed="false" data-ar="تأكيد للزبون">Customer's confirmation</button>
+    <p class="note" data-ar="كل حجز أو طلب يوصلك رسالة واتساب جاهزة، فيها الاسم والخدمة والوقت والمكان.">Every booking and lead reaches you as one ready WhatsApp message: name, service, time and place.</p>
+  </div>
+  <div class="stage">
+    <div class="alert" data-ui id="alert">
+      <div class="head"><span class="av" style="width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--ink);display:grid;place-items:center;font-weight:600">F</span><span><b>Flowra alerts</b><small id="alert-sub">to: Lulu Beauty Lounge, owner</small></span></div>
+      <div class="body" id="alert-body"></div>
+    </div>
+  </div>
+</section>
+
+<section class="how wrap grid" id="how" aria-labelledby="how-h">
+  <div class="col">
+    <h2 id="how-h" data-r data-ar="جاهز خلال يومين">Live in two days</h2>
+    <div class="ex" data-r>
+      <p data-ar="أولًا، مكالمة ١٥ دقيقة.">First, a 15-minute call.</p>
+      <div class="call"><span class="lbl" data-ar="أنت تقول">You tell us</span>“We're a salon in JLT. Manicure 80, pedicure 120, gel nails 150. Open 10 to 10, Fridays from 2. Bridal bookings go to me.”</div>
+      <div class="resp"><span class="lbl" data-ar="نحن نبني">We set it up</span>
+        <div class="card" data-ui><dl>
+          <dt>Business</dt><dd>Lulu Beauty Lounge, JLT, Dubai</dd>
+          <dt>Services</dt><dd>Manicure 80 AED · Pedicure 120 AED · Gel nails 150 AED</dd>
+          <dt>Hours</dt><dd>Sat–Thu 10:00–22:00 · Fri 14:00–22:00</dd>
+          <dt>Hand to owner</dt><dd>Bridal and group bookings, complaints</dd>
+          <dt>Voice</dt><dd>Gulf Arabic by default, feminine address</dd>
+        </dl></div>
+      </div>
+    </div>
+    <div class="ex" data-r>
+      <p data-ar="بعدها نجرّبه بكل لهجة.">Then we test it in every dialect.</p>
+      <div class="call"><span class="lbl" data-ar="رسالة تجريبية">Test message</span><span lang="ar" dir="rtl">عايزة احجز باديكير بكرة، فيه معاد؟</span></div>
+      <div class="resp"><span class="lbl" data-ar="رده">Its reply</span>
+        <div class="chat" data-ui style="border-radius:10px"><div class="log" style="height:auto;padding:14px"><div class="msg a" dir="rtl" lang="ar" style="animation:none">أكيد! بكرة عندنا ٤ العصر أو ٧ بالليل، أنهي معاد يناسبك؟<time>21:16</time></div></div></div>
+      </div>
+    </div>
+    <div class="ex final" data-r>
+      <p data-ar="وبعدها يشتغل على رقمك.">Then it goes live on your number.</p>
+      <div class="call"><span class="lbl" data-ar="نربطه">We connect</span>Your WhatsApp Business number and your Instagram account. You keep using both as normal.</div>
+      <div class="resp"><span class="lbl" data-ar="النتيجة">What you get</span>
+        <div class="duo">
+          <div class="chat" data-ui style="border-radius:10px"><div class="head"><span class="av">م</span><span class="who"><b>Maryam</b><small>WhatsApp</small></span></div><div class="log" style="height:auto"><div class="msg c" dir="rtl" lang="ar" style="animation:none">مساء الخير، عندكم بديكير باكر؟<time>22:41</time></div><div class="msg a" dir="rtl" lang="ar" style="animation:none">مساء النور، حياج الله. باكر فاضي ٤ العصر أو ٧ المسا، أي وقت يناسبج؟<time>22:41</time></div><div class="msg c" dir="rtl" lang="ar" style="animation:none">٧ المسا<time>22:42</time></div><div class="msg a" dir="rtl" lang="ar" style="animation:none">تم، حجزتلج باكر ٧ المسا. نشوفج يا مريم<time>22:42</time></div></div></div>
+          <div class="chat" data-ui style="border-radius:10px"><div class="head"><span class="av">F</span><span class="who"><b>Flowra alerts</b><small>to you</small></span></div><div class="log" style="height:auto;justify-content:flex-start"><div class="msg a" style="animation:none"><b>New booking</b>
+Maryam · Pedicure
+Tomorrow · 7:00 pm
+WhatsApp +971 50 *** 4410<time>22:42</time></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="feat wrap grid field mintfield" id="what" aria-labelledby="feat-h">
+  <h2 id="feat-h" data-ar="محادثة وحدة، ست مهام">One chat, six jobs</h2>
+  <div class="stack" id="fstack">
+    <div class="plate" data-r style="--i:1">
+      <div class="chat" data-ui>
+        <div class="head" data-part="speed"><span class="av">ن</span><span class="who"><b>Najm Movers</b><small>typing…</small></span><span class="ch">WhatsApp</span></div>
+        <div class="log">
+          <div class="msg c" dir="rtl" lang="ar" data-part="dialect">السلام عليكم ابي انقل شقة غرفتين من الريم لمدينة خليفة<time>23:47</time></div>
+          <div class="msg a" dir="rtl" lang="ar" data-part="dialect">وعليكم السلام هلا والله. الشقة في أي دور؟ وفيه مصعد؟<time>23:47</time></div>
+          <div class="msg c" dir="rtl" lang="ar">الثامن، فيه مصعد<time>23:48</time></div>
+          <div class="msg a" dir="rtl" lang="ar" data-part="book">تمام. نرسل لك مندوب يعاين ببلاش، فاضي باكر ١٠ الصبح أو ٤ العصر<time>23:48</time></div>
+          <div class="msg c" dir="rtl" lang="ar">٤ العصر، وكم بتاخذون؟<time>23:49</time></div>
+          <div class="msg a" dir="rtl" lang="ar" data-part="price">السعر يحدده المندوب بعد ما يشوف الأغراض، والمعاينة ببلاش. أرسل لي اللوكيشن وأثبت لك الموعد<time>23:49</time></div>
+          <div class="msg c" dir="rtl" lang="ar" data-part="pin">Location: Al Reem Island, Sky Tower<time>23:50</time></div>
+          <div class="toast" data-part="alert">Owner alerted: survey visit, tomorrow 16:00</div>
+        </div>
+      </div>
+    </div>
+    <div class="fnote l" style="top:20px" data-f="speed" tabindex="0"><b data-ar="يرد بثواني">Replies in seconds</b><span data-ar="ليل نهار، والفريق مشغول أو نايم.">Day or night, while your team is busy or asleep.</span></div>
+    <div class="fnote l" style="top:170px" data-f="dialect" tabindex="0"><b data-ar="بلهجة الزبون">In the customer's dialect</b><span data-ar="خليجي، مصري، شامي أو إنجليزي، مثل موظف حقيقي.">Gulf, Egyptian, Levantine or English, written like a real person.</span></div>
+    <div class="fnote l" style="top:340px" data-f="book" tabindex="0"><b data-ar="يحجز من أوقاتك الفاضية">Books from your free slots</b><span data-ar="ما يحجز موعدين بنفس الوقت أبدًا.">Never double-books a time.</span></div>
+    <div class="fnote r" style="top:420px" data-f="price" tabindex="0"><b data-ar="ما يخترع أسعار">Never makes up prices</b><span data-ar="يجاوب من معلوماتك بس، والباقي يحوله لك.">Answers only from your info and passes the rest to you.</span></div>
+    <div class="fnote r" style="top:520px" data-f="pin" tabindex="0"><b data-ar="ياخذ اللوكيشن">Takes the location</b><span data-ar="للزيارات المنزلية يطلب اللوكيشن قبل ما يثبت.">For home visits it asks for the pin before confirming.</span></div>
+    <div class="fnote r" style="top:600px" data-f="alert" tabindex="0"><b data-ar="ويرسلك كل شي">And tells you everything</b><span data-ar="وإذا رديت بنفسك، يسكت في هذي المحادثة.">If you reply yourself, it goes quiet in that chat.</span></div>
+  </div>
+</section>
+
+<section class="agenda wrap field dark" aria-labelledby="ag-h">
+  <div class="top">
+    <h2 id="ag-h" data-r><span class="muted" data-ar="ليلة وحدة على">One night on</span><span data-ar="رقم شركة نقل أثاث">a movers' number</span></h2>
+    <a class="btn" href="https://wa.me/201000000000?text=Hi%20Flowra%2C%20I%27d%20like%20one%20for%20my%20business" data-wa data-r data-ar="أبي واحد لشركتي">Get one for your business</a>
+  </div>
+  <div class="body">
+    <div class="days" role="tablist" aria-label="Night">
+      <button role="tab" type="button" aria-selected="true" data-day="0"><b>Thursday</b><small>after 9 pm</small></button>
+      <button role="tab" type="button" aria-selected="false" data-day="1"><b>Friday</b><small>after 9 pm</small></button>
+      <button role="tab" type="button" aria-selected="false" data-day="2"><b>Saturday</b><small>after 9 pm</small></button>
+    </div>
+    <div class="bands" id="bands" role="tabpanel"></div>
+  </div>
+  <p class="fine" data-ar="مثال توضيحي لليلة عمل، مو أرقام عميل حقيقي.">An illustration of a typical night, not a real client's figures.</p>
+</section>
+
+<section class="forwho wrap" aria-labelledby="who-h">
+  <div class="tile lead" data-r><h2 id="who-h" data-ar="لأي شغل يتحجز بالمحادثة">For anyone booked by chat</h2><p data-ar="إذا زباينك يكتبون لك قبل ما يحجزون، المساعد يناسبك.">If your customers message before they book, it fits you.</p></div>
+  <div class="tile" data-r style="--i:1"><h3 data-ar="نقل الأثاث">Furniture movers</h3><blockquote lang="ar" dir="rtl">الشقة كم غرفة؟ وفي أي دور؟</blockquote></div>
+  <div class="tile" data-r style="--i:2"><h3 data-ar="صالونات التجميل">Beauty salons</h3><blockquote lang="ar" dir="rtl">باكر فاضي ٤ العصر أو ٧ المسا</blockquote></div>
+  <div class="tile" data-r style="--i:3"><h3 data-ar="شركات التنظيف">Cleaning companies</h3><blockquote lang="ar" dir="rtl">فيلا ولا شقة؟ كم ساعة تحتاج؟</blockquote></div>
+  <div class="tile" data-r style="--i:4"><h3 data-ar="العيادات">Clinics</h3><blockquote lang="ar" dir="rtl">عنا الخميس ٥ العصر، بيناسبك؟</blockquote></div>
+  <div class="tile" data-r style="--i:5"><h3 data-ar="غسيل وتلميع السيارات">Car detailing</h3><blockquote lang="ar" dir="rtl">نجيك البيت، شو نوع السيارة؟</blockquote></div>
+  <div class="tile" data-r style="--i:6"><h3 data-ar="العقارات">Real estate</h3><blockquote lang="ar" dir="rtl">تبي إيجار ولا تمليك؟ وأي منطقة؟</blockquote></div>
+</section>
+
+<section class="price wrap" id="plans" aria-labelledby="plans-h">
+  <table class="ptable" data-r>
+    <thead><tr>
+      <th scope="col"><h2 id="plans-h" data-ar="باقتين، وسعر حسب شغلك">Two plans, one quote</h2></th>
+      <th scope="col"><span class="pname">WhatsApp</span><span class="pval" data-ar="بعد مكالمة ١٥ دقيقة">Quote after a call <small>/ month</small></span></th>
+      <th scope="col" class="rec"><span class="pname">WhatsApp + Instagram</span><span class="pval" data-ar="بعد مكالمة ١٥ دقيقة">Quote after a call <small>/ month</small></span></th>
+    </tr></thead>
+    <tbody>
+      <tr><th scope="row" data-ar="فترة تجربة مجانية">Free trial</th><td data-ar="نعم">Yes</td><td class="rec" data-ar="نعم">Yes</td></tr>
+      <tr><th scope="row" data-ar="القنوات">Channels</th><td>WhatsApp</td><td class="rec">WhatsApp and Instagram DMs</td></tr>
+      <tr><th scope="row" data-ar="اللهجات">Dialects</th><td data-ar="خليجي، مصري، شامي، إنجليزي">Gulf, Egyptian, Levantine, English</td><td class="rec" data-ar="خليجي، مصري، شامي، إنجليزي">Gulf, Egyptian, Levantine, English</td></tr>
+      <tr><th scope="row" data-ar="الحجوزات">Bookings</th><td data-ar="بدون حجز مزدوج">Without double-booking</td><td class="rec" data-ar="بدون حجز مزدوج">Without double-booking</td></tr>
+      <tr><th scope="row" data-ar="تنبيهات لك">Alerts to you</th><td data-ar="كل طلب وحجز وشكوى">Every lead, booking and complaint</td><td class="rec" data-ar="كل طلب وحجز وشكوى">Every lead, booking and complaint</td></tr>
+      <tr><th scope="row" data-ar="صفحة الحجوزات">Bookings page</th><td data-ar="متضمنة">Included</td><td class="rec" data-ar="متضمنة">Included</td></tr>
+      <tr><th scope="row" data-ar="يشتغل خلال">Live in</th><td data-ar="يومين تقريبًا">About two days</td><td class="rec" data-ar="يومين، وموافقة إنستغرام">Two days, plus Instagram's approval</td></tr>
+      <tr><th scope="row"></th><td><a class="btn" href="https://wa.me/201000000000?text=Hi%20Flowra%2C%20quote%20for%20the%20WhatsApp%20plan%20please" data-wa data-ar="اطلب السعر">Get your quote</a></td><td class="rec"><a class="btn" href="https://wa.me/201000000000?text=Hi%20Flowra%2C%20quote%20for%20WhatsApp%20%2B%20Instagram%20please" data-wa data-ar="اطلب السعر">Get your quote</a></td></tr>
+    </tbody>
+  </table>
+  <div class="mplans">
+    <div class="mplan"><h3>WhatsApp</h3><span class="pval" data-ar="السعر بعد مكالمة ١٥ دقيقة">Quote after a 15-minute call</span><dl><dt data-ar="القنوات">Channels</dt><dd>WhatsApp</dd><dt data-ar="اللهجات">Dialects</dt><dd>Gulf, Egyptian, Levantine, English</dd><dt data-ar="فترة تجربة">Free trial</dt><dd data-ar="نعم">Yes</dd></dl><a class="btn" href="https://wa.me/201000000000?text=Hi%20Flowra%2C%20quote%20for%20the%20WhatsApp%20plan%20please" data-wa data-ar="اطلب السعر">Get your quote</a></div>
+    <div class="mplan rec"><h3>WhatsApp + Instagram</h3><span class="pval" data-ar="السعر بعد مكالمة ١٥ دقيقة">Quote after a 15-minute call</span><dl><dt data-ar="القنوات">Channels</dt><dd>WhatsApp and Instagram DMs</dd><dt data-ar="اللهجات">Dialects</dt><dd>Gulf, Egyptian, Levantine, English</dd><dt data-ar="فترة تجربة">Free trial</dt><dd data-ar="نعم">Yes</dd></dl><a class="btn" href="https://wa.me/201000000000?text=Hi%20Flowra%2C%20quote%20for%20WhatsApp%20%2B%20Instagram%20please" data-wa data-ar="اطلب السعر">Get your quote</a></div>
+  </div>
+  <p class="pfoot" data-ar="جرّبه على شغلك مجانًا خلال فترة التجربة، وبعدها قرر. بدون عقد طويل، والإلغاء بإشعار ٣٠ يوم.">Try it on your business free during the trial, then decide. No long contract; cancel with 30 days' notice.</p>
+</section>
+
+<section class="faq wrap grid" id="faq" aria-labelledby="faq-h">
+  <h2 id="faq-h" data-ar="أسئلة أصحاب الشغل">Owners ask</h2>
+  <div class="list">
+    <details name="faq" open><summary><span data-ar="بيعرفون الزباين إنه مساعد؟">Will customers know it's an assistant?</span><i class="pm" aria-hidden="true"></i></summary><p data-ar="يكتب بشكل طبيعي مثل موظفينك. وإذا أحد سأل بجد، يقول إنه مساعد الشركة وإن الفريق موجود. ما يكذب على زباينك أبدًا.">It writes naturally, like one of your staff. If someone sincerely asks, it says it's the company's assistant and that a person is available. It never lies to your customers.</p></details>
+    <details name="faq"><summary><span data-ar="يشتغل على رقمي نفسه؟">Does it work on my own number?</span><i class="pm" aria-hidden="true"></i></summary><p data-ar="نعم، نربطه برقم واتساب بزنس حق شركتك، وتقدر تشوف المحادثات وتدخل فيها أي وقت.">Yes. We connect it to your company's WhatsApp Business number and Instagram account. You see every conversation and can step in any time.</p></details>
+    <details name="faq"><summary><span data-ar="وإذا رديت أنا على الزبون؟">What happens when I reply myself?</span><i class="pm" aria-hidden="true"></i></summary><p data-ar="يسكت المساعد في هذي المحادثة لعدة ساعات، عشان ما تتكلمون اثنينكم بنفس الوقت.">The assistant goes quiet in that chat for a few hours, so you're never both talking at once.</p></details>
+    <details name="faq"><summary><span data-ar="وإذا الزبون سأل عن السعر؟">What if a customer asks for a price?</span><i class="pm" aria-hidden="true"></i></summary><p data-ar="يعطي بس الأسعار اللي تحددها. وإذا شغلك ما له سعر ثابت، ياخذ التفاصيل ويعرض معاينة أو يرسلك الطلب.">It only quotes the prices you set. If your work has no fixed price, like moving, it collects the details and offers a survey visit or sends you the lead.</p></details>
+    <details name="faq"><summary><span data-ar="وإذا قال شي غلط؟">What if it says something wrong?</span><i class="pm" aria-hidden="true"></i></summary><p data-ar="قبل ما يشتغل نجربه بعشرات المحادثات بكل لهجة، وأول أسبوعين نقرأ كل محادثة بأنفسنا. أي شي ما يعرفه يحوله لك بدل ما يخمن.">Before launch we test it with dozens of chats in every dialect, and for the first two weeks we read every conversation ourselves. Anything it doesn't know, it hands to you instead of guessing.</p></details>
+    <details name="faq"><summary><span data-ar="الإنستغرام يحتاج شي إضافي؟">Does Instagram need anything extra?</span><i class="pm" aria-hidden="true"></i></summary><p data-ar="حسابك لازم يكون حساب احترافي (بزنس أو صانع محتوى)، وميتا لازم توافق على صلاحية الرسائل. نحن نمشي معك بالخطوات.">Your account must be a Professional account (Business or Creator), and Meta has to approve messaging access. We walk you through it.</p></details>
+    <details name="faq"><summary><span data-ar="كم ياخذ عشان يشتغل؟">How long until it's live?</span><i class="pm" aria-hidden="true"></i></summary><p data-ar="يومين لثلاثة بعد المكالمة ووصول معلوماتك.">Two to three days after our call, once we have your info.</p></details>
+  </div>
+</section>
+
+<section class="cta wrap field mintfield" aria-labelledby="cta-h">
+  <form id="cta" action="https://wa.me/201000000000" method="get" target="_blank" rel="noopener" data-r>
+    <h2 id="cta-h" data-ar="ابنوا واحد لـ">Build one for my</h2>
+    <label class="sr" for="biz" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)" data-ar="نوع شغلك">Your type of business</label>
+    <input id="biz" name="biz" placeholder="salon" data-ph-ar="صالون" autocomplete="off">
+    <button type="submit" data-ar="الحين">now</button>
+  </form>
+  <p class="after" data-ar="يفتح الواتساب ورسالتك جاهزة. يوسف يرد عليك بنفس اليوم.">Opens WhatsApp with your message ready. Youssef replies the same day.</p>
+  <div class="direct">
+    <a class="num" href="https://wa.me/201000000000" dir="ltr">+20 100 000 0000</a>
+    <p data-ar="هذا رقم فلورا على الواتساب، واللي يرد عليك هو مساعدنا نفسه. جرّبه بأي لهجة.">That's Flowra's own WhatsApp number, answered by our own assistant. Try it in any dialect.</p>
+    <a class="link" href="/chat" data-ar-html="أو جرّبه في المتصفح <span>→</span>">Or try it in the browser <span>→</span></a>
+  </div>
+  <div class="reel" data-r>
+    <video src="ad.mp4" poster="poster.jpg" muted loop playsinline autoplay preload="metadata" aria-label="Screen recording: a furniture mover's assistant booking a survey visit in Gulf Arabic"></video>
+  </div>
+</section>
+</main>
+
+<footer>
+  <span class="what" data-ar="مساعد ذكي للواتساب والإنستغرام">AI receptionist for WhatsApp and Instagram</span>
+  <nav aria-label="Footer"><a href="#how" data-ar="طريقة العمل">How it works</a><a href="#plans" data-ar="الباقات">Plans</a><a href="/chat" data-ar="جرّبه">Try it</a><a href="https://wa.me/201000000000" data-wa>WhatsApp</a></nav>
+  <span class="end">© 2026 Flowra · UAE · Egypt</span>
+  <p class="credits">Photos: <a href="https://commons.wikimedia.org/wiki/File:Abu_Dhabi_skyline_night_(Nepenthes).jpg">“Abu Dhabi skyline night”</a> by Nepenthes, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; <a href="https://commons.wikimedia.org/wiki/File:Dubai_Creek_-_Night.jpg">“Dubai Creek - Night”</a> by Ziank-photography, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/wiki/File:Cairo,_Night_in_Cairo,_Egypt.jpg">“Cairo, Night in Cairo, Egypt”</a> by Vyacheslav Argenberg, <a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a>; all via Wikimedia Commons.</p>
+</footer>
+
+<script>
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+
+  /* ---------- live chat in the hero ---------- */
+  const SCRIPTS = {
+    gulf: {biz: "Lulu Beauty Lounge", av: "ل", lines: [
+      ["c", "مساء الخير، عندكم موعد باكر للبديكير؟"],
+      ["a", "مساء النور، حياج الله"],
+      ["a", "باكر عندنا ٤ العصر أو ٧ المسا، أي وقت يناسبج؟"],
+      ["c", "٧ المسا"],
+      ["a", "تم، حجزتلج بديكير باكر الساعة ٧ المسا. شو الاسم الكريم؟"],
+      ["c", "مريم"],
+      ["a", "تسلمين يا مريم، نشوفج باكر"],
+      ["t", "Owner alerted: Maryam · Pedicure · tomorrow 19:00"]]},
+    egy: {biz: "Sparkle Home Cleaning", av: "س", lines: [
+      ["c", "مساء الخير، عايز حد ينضف شقة ٣ أوض يوم الجمعة"],
+      ["a", "مساء النور! الشقة في أنهي منطقة؟"],
+      ["c", "التجمع الخامس"],
+      ["a", "تمام، الجمعة عندنا ١٠ الصبح أو ٢ الضهر، أنهي معاد يناسبك؟"],
+      ["c", "١٠ الصبح"],
+      ["a", {wa: "حاضر، اتحجزلك الجمعة ١٠ الصبح. ابعتلي اللوكيشن عشان الفريق يوصل على طول", ig: "حاضر، اتحجزلك الجمعة ١٠ الصبح. ابعتلي العنوان أو لينك الخريطة عشان الفريق يوصل على طول"}],
+      ["t", "Owner alerted: 3-room flat · Friday 10:00 · New Cairo"]]},
+    lev: {biz: "Smile Dental Clinic", av: "س", lines: [
+      ["c", "مرحبا، بدي احجز موعد تنظيف أسنان هالأسبوع"],
+      ["a", "أهلين! عنا الأربعاء ١١ الصبح أو الخميس ٥ العصر، شو بيناسبك؟"],
+      ["c", "الخميس"],
+      ["a", "تمام، حجزتلك الخميس ٥ العصر. شو الاسم لو سمحت؟"],
+      ["c", "رامي"],
+      ["a", "أهلا رامي، منشوفك الخميس"],
+      ["t", "Owner alerted: Rami · Cleaning · Thursday 17:00"]]},
+    en: {biz: "Najm Movers", av: "N", lines: [
+      ["c", "Hi, need to move a 2-bed flat from Al Reem to Khalifa City next week"],
+      ["a", "Hi! Which floor are you on now, and is there a lift?"],
+      ["c", "8th floor, yes there's a lift"],
+      ["a", "Perfect. We can send someone for a free survey tomorrow at 10am or 4pm. Which works?"],
+      ["c", "4pm"],
+      ["a", {wa: "Booked for tomorrow at 4pm. Send me your location pin and we'll see you then", ig: "Booked for tomorrow at 4pm. Send me the building name or a Maps link and we'll see you then"}],
+      ["t", "Owner alerted: survey visit · tomorrow 16:00 · Al Reem"]]},
+  };
+  const demo = $("#demo"), log = $("#log"), status = $("#status");
+  let dialect = "gulf", channel = "wa", run = 0;
+  const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
+  const clock = (() => { let m = 22 * 60 + 41; return () => { m++; return `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; }; })();
+  function bubble(kind, text) {
+    const d = document.createElement("div");
+    if (kind === "t") { d.className = "toast"; d.textContent = text; }
+    else {
+      d.className = "msg " + kind; d.dir = "auto"; d.textContent = text;
+      const t = document.createElement("time"); t.textContent = clock(); d.appendChild(t);
+    }
+    log.appendChild(d);
+    while (log.children.length > 9) log.firstElementChild.remove();
+    return d;
+  }
+  async function play() {
+    const me = ++run, s = SCRIPTS[dialect];
+    log.textContent = "";
+    $("#bizname").textContent = s.biz; $("#av").textContent = s.av;
+    demo.classList.toggle("ig", channel === "ig");
+    $("#chname").textContent = channel === "ig" ? "Instagram" : "WhatsApp";
+    for (const [kind, raw] of s.lines) {
+      if (me !== run) return;
+      const text = typeof raw === "string" ? raw : raw[channel];
+      if (kind === "a") {
+        status.textContent = "typing…";
+        const ty = document.createElement("div"); ty.className = "typing"; ty.innerHTML = "<i></i><i></i><i></i>";
+        log.appendChild(ty);
+        await wait(700 + Math.min(text.length * 18, 1300));
+        ty.remove();
+        if (me !== run) return;
+        status.textContent = "online";
+      } else await wait(kind === "t" ? 500 : 900);
+      if (me !== run) return;
+      bubble(kind, text);
+    }
+  }
+  $$(".bar [data-d]", demo).forEach(b => b.addEventListener("click", () => {
+    dialect = b.dataset.d; $$(".bar [data-d]", demo).forEach(x => x.setAttribute("aria-pressed", x === b)); play();
+  }));
+  $$(".bar [data-c]", demo).forEach(b => b.addEventListener("click", () => {
+    channel = b.dataset.c; $$(".bar [data-c]", demo).forEach(x => x.setAttribute("aria-pressed", x === b)); play();
+  }));
+  setTimeout(play, reduce ? 0 : 500);
+
+  /* ---------- scroll-driven layer: night scene, marquee, pinned features ---------- */
+  const night = $("#night"), imgs = $$(".cities img");
+  const CITIES = [
+    {t: "23:04", n: "Abu Dhabi", c: "ابي احجز موعد باكر الصبح، فيه مكان؟", r: "هلا والله، فيه ١٠ الصبح أو ١٢ الظهر. أي وقت يناسبك؟", f: "Replied in 3 seconds"},
+    {t: "23:31", n: "Dubai", c: "Hi, can I book a deep clean for Saturday?", r: "Hi! Saturday we have 9am or 1pm free. Which one suits you?", f: "Replied in 2 seconds"},
+    {t: "23:47", n: "Cairo", c: "عايز احجز معاد بكرة بالليل، ينفع؟", r: "أكيد! بكرة عندنا ٨ أو ٩ بالليل، أنهي معاد يناسبك؟", f: "Replied in 4 seconds"},
+  ];
+  let city = 0;
+  function setCity(i) {
+    if (i === city) return; city = i;
+    imgs.forEach((im, j) => im.classList.toggle("on", j === i));
+    const C = CITIES[i];
+    $("#citytime").textContent = C.t; $("#cityname").textContent = C.n; $("#cityfast").textContent = C.f;
+    for (const [id, txt] of [["#citymsg", C.c], ["#cityreply", C.r]]) {
+      const el = $(id); el.textContent = txt; el.classList.remove("swap"); void el.offsetWidth; el.classList.add("swap");
+    }
+  }
+  const mqs = $$(".mq"), marquee = $(".marquee");
+  const feat = $(".feat"), notes = $$(".fnote"), order = ["speed", "dialect", "book", "price", "pin", "alert"];
+  const floaters = $(".floaters"), heroStage = $(".hero-stage");
+  const prog = el => { const r = el.getBoundingClientRect(); return Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight))); };
+  let ticking = false, drift = 0, lastY = scrollY, vel = 0;
+  function frame() {
+    ticking = false;
+    const y = scrollY; vel = vel * .85 + (y - lastY) * .15; lastY = y;
+    if (night) {
+      const p = prog(night);
+      const g = Math.min(1, p / .3);
+      night.style.setProperty("--g", g.toFixed(3)); night.classList.toggle("covered", g > .38);
+      setCity(p < .55 ? 0 : p < .78 ? 1 : 2);
+    }
+    if (marquee) {
+      const r = marquee.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < innerHeight) mqs.forEach(m => {
+        const w = m.scrollWidth / 2, dir = +m.dataset.dir;
+        const x = ((y * .6 + drift) * dir) % w;
+        m.style.setProperty("--mx", (dir < 0 ? x : x - w) + "px");
+      });
+    }
+    if (feat && innerWidth > 1100) {
+      const r = feat.getBoundingClientRect();
+      const p = Math.min(.999, Math.max(0, (innerHeight * .55 - r.top) / (r.height * .8)));
+      const k = order[Math.floor(p * order.length)];
+      if (r.top < innerHeight && r.bottom > 0 && !feat.dataset.hover) {
+        feat.classList.add("focus");
+        $$("[data-part]", feat).forEach(el => el.classList.toggle("hot", el.dataset.part === k));
+        notes.forEach(n => n.classList.toggle("hot-note", n.dataset.f === k));
+      }
+    }
+  }
+  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
+  if (!reduce) {
+    addEventListener("scroll", onScroll, {passive: true}); addEventListener("resize", onScroll);
+    (function loop() { drift += 0.6 + Math.min(6, Math.abs(vel) * .2); if (marquee) onScroll(); requestAnimationFrame(loop); })();
+    frame();
+    // hero stage follows the pointer a little
+    $(".hero").addEventListener("pointermove", e => {
+      const x = (e.clientX / innerWidth - .5) * -18, yv = (e.clientY / innerHeight - .5) * -12;
+      heroStage.style.setProperty("--px", x + "px"); heroStage.style.setProperty("--py", yv + "px");
+    });
+    // magnetic buttons
+    $$(".btn").forEach(b => {
+      b.addEventListener("pointermove", e => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .18}px,${(e.clientY - r.top - r.height / 2) * .25}px)`; });
+      b.addEventListener("pointerleave", () => { b.style.transform = ""; });
+    });
+  } else night && night.style.setProperty("--g", 1);
+
+  /* ---------- outputs index ---------- */
+  const OUT = [
+    {sub: "to: Lulu Beauty Lounge, owner", msgs: [["a", "<b>New booking</b>\nMaryam · Pedicure\nTomorrow, Thu · 7:00 pm\nCustomer: +971 50 *** 4410 (WhatsApp)"]]},
+    {sub: "to: Najm Movers, owner", msgs: [["a", "<b>New quote request</b>\nAhmed · Home move\nAl Reem Island → Khalifa City\n2-bedroom, 8th floor, lift at both\nWants: next week, packing and beds dismantled"], ["a", "<b>New survey visit</b>\nTomorrow 4:00 pm · Ahmed\nSky Tower, Al Reem Island (pin shared)"]]},
+    {sub: "to: Lulu Beauty Lounge, owner", msgs: [["a", "<b>Customer needs a human</b>\nCustomer: @noura.designs (Instagram)\nReason: bridal booking for a group of 6 on 14 Nov\nReply to them directly on Instagram."]]},
+    {sub: "to: the customer", msgs: [["c", "تمام، ١٠ الصبح"], ["a", "حاضر، اتحجزلك الجمعة ١٠ الصبح\nالعنوان: التجمع الخامس، عمارة ١٢\nالفريق هيكلمك قبلها بنص ساعة"]]},
+  ];
+  const alertBox = $("#alert"), alertBody = $("#alert-body");
+  function showOut(i) {
+    alertBox.classList.add("fade");
+    setTimeout(() => {
+      $("#alert-sub").textContent = OUT[i].sub;
+      alertBody.innerHTML = "";
+      OUT[i].msgs.forEach(([k, h], j) => {
+        const d = document.createElement("div"); d.className = "msg " + k; d.dir = "auto";
+        d.innerHTML = h.replace(/\n/g, "<br>") + `<time>23:${String(42 + j).padStart(2, "0")}</time>`;
+        d.style.animationDelay = (j * 120) + "ms";
+        alertBody.appendChild(d);
+      });
+      alertBox.classList.remove("fade");
+    }, reduce ? 0 : 200);
+  }
+  $$(".show [data-o]").forEach(b => b.addEventListener("click", () => {
+    $$(".show [data-o]").forEach(x => x.setAttribute("aria-pressed", x === b)); showOut(+b.dataset.o);
+  }));
+  showOut(0);
+
+  /* ---------- margin notes light up their part ---------- */
+  $$(".fnote").forEach(n => {
+    const on = () => { feat.dataset.hover = 1; notes.forEach(x => x.classList.remove("hot-note")); $$("[data-part].hot", feat).forEach(p => p.classList.remove("hot")); feat.classList.add("focus"); $$(`[data-part="${n.dataset.f}"]`, feat).forEach(p => p.classList.add("hot")); };
+    const off = () => { delete feat.dataset.hover; feat.classList.remove("focus"); $$("[data-part].hot", feat).forEach(p => p.classList.remove("hot")); };
+    n.addEventListener("mouseenter", on); n.addEventListener("mouseleave", off);
+    n.addEventListener("focus", on); n.addEventListener("blur", off);
+  });
+
+  /* ---------- one night, banded agenda ---------- */
+  const NIGHTS = [
+    [["21:12", "Quote request: villa, Khalifa City → Yas", "Gulf Arabic · survey booked Sat 10:00", "WhatsApp"],
+     ["21:58", "“How much for a studio?”", "English · details taken, lead sent to owner", "Instagram"],
+     ["22:40", "Office move, 20 desks", "Egyptian · handed to owner (large job)", "WhatsApp"],
+     ["23:47", "2-bed flat, Al Reem → Khalifa City", "Gulf Arabic · survey booked Fri 16:00", "WhatsApp"],
+     ["00:31", "Change my survey to Sunday", "Gulf Arabic · moved to Sun 10:00", "WhatsApp"]],
+    [["21:05", "Storage for 3 months", "English · lead sent to owner", "WhatsApp"],
+     ["22:17", "Reply to a story: “do you move pianos?”", "Levantine · yes, survey offered", "Instagram"],
+     ["23:02", "Complaint about a scratched table", "Gulf Arabic · handed to owner at once", "WhatsApp"],
+     ["23:40", "1-bed flat, Musaffah → Mohammed Bin Zayed City", "Egyptian · survey booked Sat 12:00", "WhatsApp"]],
+    [["21:30", "Villa, 5 rooms, next month", "Gulf Arabic · survey booked Mon 10:00", "WhatsApp"],
+     ["22:09", "“Are you a real person?”", "English · said it's the company's assistant", "Instagram"],
+     ["22:55", "Curtains and AC removal only", "Gulf Arabic · details taken, lead sent", "WhatsApp"],
+     ["23:36", "Studio, Al Khalidiya → Al Raha", "Egyptian · survey booked Sun 16:00", "WhatsApp"],
+     ["00:14", "Cancel my Friday survey", "Gulf Arabic · cancelled, owner told", "WhatsApp"]],
+  ];
+  const bands = $("#bands");
+  const bandIO = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add("in"); bandIO.unobserve(e.target); }
+  }), {rootMargin: "0px 0px -10% 0px"}) : null;
+  function showNight(i) {
+    bands.innerHTML = "";
+    NIGHTS[i].forEach(([t, title, note, ch], j) => {
+      const row = document.createElement("div"); row.className = "band";
+      row.innerHTML = `<time>${t}</time><span><b></b><small></small></span><span class="tag">${ch}</span>`;
+      row.querySelector("b").textContent = title; row.querySelector("small").textContent = note;
+      row.style.transitionDelay = (j * 70) + "ms";
+      bands.appendChild(row);
+      bandIO && !reduce ? bandIO.observe(row) : row.classList.add("in");
+    });
+  }
+  $$(".days [data-day]").forEach(b => b.addEventListener("click", () => {
+    $$(".days [data-day]").forEach(x => x.setAttribute("aria-selected", x === b)); showNight(+b.dataset.day);
+  }));
+  showNight(0);
+
+  /* ---------- entrances ---------- */
+  $$("main h2").forEach(h => { if (!h.closest(".night,.cta,.ptable")) { h.classList.add("reveal-h"); h.setAttribute("data-r", ""); } });
+  const els = $$("[data-r]");
+  if (!("IntersectionObserver" in window) || reduce) els.forEach(e => e.classList.add("in"));
+  else {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+    }), {rootMargin: "0px 0px -8% 0px"});
+    els.forEach(e => io.observe(e));
+  }
+
+  /* ---------- the closing sentence opens WhatsApp ---------- */
+  $("#cta").addEventListener("submit", e => {
+    e.preventDefault();
+    const what = $("#biz").value.trim() || $("#biz").placeholder;
+    const msg = document.documentElement.lang === "ar"
+      ? `هلا فلورا، أبي مساعد لـ ${what}` : `Hi Flowra, I'd like an assistant for my ${what}`;
+    window.open("https://wa.me/201000000000?text=" + encodeURIComponent(msg), "_blank", "noopener");
+  });
+
+  /* ---------- Arabic / English ---------- */
+  const store = (k, v) => { try { v === undefined ? (v = localStorage.getItem(k)) : localStorage.setItem(k, v); } catch (e) {} return v; };
+  $$("[data-ar],[data-ar-html]").forEach(el => { el.dataset.en = el.innerHTML; });
+  const ph = $("#biz"); ph.dataset.phEn = ph.placeholder;
+  function setLang(l) {
+    const ar = l === "ar";
+    document.documentElement.lang = l; document.documentElement.dir = ar ? "rtl" : "ltr";
+    $$("[data-ar]").forEach(el => { ar ? (el.textContent = el.dataset.ar) : (el.innerHTML = el.dataset.en); });
+    $$("[data-ar-html]").forEach(el => { el.innerHTML = ar ? el.dataset.arHtml : el.dataset.en; });
+    ph.placeholder = ar ? ph.dataset.phAr : ph.dataset.phEn;
+    const btn = $("#lang"); btn.textContent = ar ? "English" : "عربي"; btn.lang = ar ? "en" : "ar";
+    store("flowraLang", l);
+  }
+  $("#lang").addEventListener("click", () => setLang(document.documentElement.lang === "ar" ? "en" : "ar"));
+  if (store("flowraLang") === "ar" || new URLSearchParams(location.search).get("lang") === "ar") setLang("ar");
+})();
+</script>
+</body>
+</html>

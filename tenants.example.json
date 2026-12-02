@@ -1,0 +1,27 @@
+{
+  "tenants": [
+    {
+      "id": "flowra",
+      "business_file": "businesses/flowra.json",
+      "owner_whatsapp": "201000000000",
+      "ai_mode": "always",
+      "admin_key": "$FLOWRA_ADMIN_KEY",
+      "whatsapp": {"phone_number_id": "$FLOWRA_WA_NUMBER_ID", "token": "$FLOWRA_WA_TOKEN"},
+      "instagram": {"account_id": "$FLOWRA_IG_ACCOUNT_ID", "token": "$FLOWRA_IG_TOKEN"}
+    },
+    {
+      "id": "movers_demo",
+      "business_file": "businesses/movers_demo.json",
+      "owner_whatsapp": "971500000000",
+      "ai_mode": "after_hours",
+      "admin_key": "$MOVERS_DEMO_ADMIN_KEY",
+      "whatsapp": {"phone_number_id": "$MOVERS_DEMO_WA_NUMBER_ID", "token": "$MOVERS_DEMO_WA_TOKEN"}
+    },
+    {
+      "id": "clientx",
+      "business_file": "businesses/clientx.json",
+      "owner_whatsapp": "9715XXXXXXXX",
+      "whatsapp": {"provider": "360dialog", "api_key": "$CLIENTX_360_API_KEY", "webhook_secret": "$CLIENTX_360_WEBHOOK_SECRET"}
+    }
+  ]
+}

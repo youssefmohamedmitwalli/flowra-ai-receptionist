@@ -1,0 +1,54 @@
+{
+  "name": "Lamsat Noor Beauty Lounge",
+  "name_ar": "لمسات نور بيوتي لاونج",
+  "type": "ladies beauty salon",
+  "city": "Dubai",
+  "area": "Al Barsha 1, near Mall of the Emirates",
+  "maps_link": "https://maps.google.com/?q=Al+Barsha+1+Dubai",
+  "phone": "+971 4 000 0000",
+  "assistant_name": "Noor",
+  "address_customer_as": "female",
+  "timezone": "Asia/Dubai",
+  "currency": "AED",
+  "slot_minutes": 30,
+  "capacity": 3,
+  "min_notice_minutes": 30,
+  "booking_days_ahead": 14,
+  "hours": {
+    "mon": ["10:00", "22:00"],
+    "tue": ["10:00", "22:00"],
+    "wed": ["10:00", "22:00"],
+    "thu": ["10:00", "22:00"],
+    "fri": ["14:00", "22:00"],
+    "sat": ["10:00", "22:00"],
+    "sun": ["10:00", "22:00"]
+  },
+  "services": [
+    {"id": "manicure", "name": "Classic Manicure", "name_ar": "مناكير", "minutes": 45, "price": 80},
+    {"id": "pedicure", "name": "Classic Pedicure", "name_ar": "بديكير", "minutes": 60, "price": 120},
+    {"id": "mani_pedi", "name": "Manicure + Pedicure", "name_ar": "مناكير وبديكير", "minutes": 90, "price": 180},
+    {"id": "gel_nails", "name": "Gel Polish", "name_ar": "جل أظافر", "minutes": 60, "price": 150},
+    {"id": "blow_dry", "name": "Blow-dry", "name_ar": "استشوار", "minutes": 45, "price": 120},
+    {"id": "haircut", "name": "Haircut + Blow-dry", "name_ar": "قص شعر واستشوار", "minutes": 75, "price": 200},
+    {"id": "hair_color", "name": "Hair Color (from)", "name_ar": "صبغة شعر (تبدأ من)", "minutes": 120, "price": 350},
+    {"id": "threading", "name": "Eyebrow Threading", "name_ar": "تشقير / خيط حواجب", "minutes": 15, "price": 35},
+    {"id": "facial", "name": "Hydrating Facial", "name_ar": "تنظيف بشرة", "minutes": 60, "price": 250},
+    {"id": "henna", "name": "Henna (hands)", "name_ar": "حنة يدين", "minutes": 45, "price": 100}
+  ],
+  "extra_rules": [
+    "Write prices like «١٢٠ درهم». Hair color price is a starting price; final price depends on length.",
+    "Hand off with notify_owner for: allergy/skin questions, bridal or group bookings, home service, refunds."
+  ],
+  "examples": [
+    ["مرحبا عندكم بديكير باكر؟", "هلا والله حياج 🌸 إي عندنا، باكر فاضي ٤ العصر أو ٥:٣٠ أو ٧ المسا. أي وقت يناسبج؟"],
+    ["كم سعر الصبغة", "الصبغة تبدأ من ٣٥٠ درهم، والسعر النهائي على حسب طول الشعر واللون. تبين أحجز لج موعد؟"],
+    ["عايزة احجز مانيكير النهارده", "أهلاً بيكي 🙏 النهارده فاضي الساعة ٦ أو ٧:٣٠ بالليل، أي معاد يناسبك؟"]
+  ],
+  "faq": [
+    "Payment: cash, card, Apple Pay.",
+    "Parking: free building parking, ask security for salon parking.",
+    "Walk-ins welcome if a slot is free, but booking is recommended on weekends.",
+    "Cancellation: please cancel at least 3 hours before.",
+    "Ladies only."
+  ]
+}

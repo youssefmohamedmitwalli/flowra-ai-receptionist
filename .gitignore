@@ -1,0 +1,17 @@
+.env
+*.db
+__pycache__/
+.pytest_cache/
+.venv/
+server.log
+tunnel.log
+.wa-session/
+node_modules/
+.wwebjs_cache/
+.wa-auth/
+*.log
+tenants.json
+data/
+evals/report.md
+evals/passed.json
+.taste-skill/
